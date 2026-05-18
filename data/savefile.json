@@ -1,0 +1,31 @@
+{
+  "Name": "시리",
+  "Party": [
+    {
+      "ID": 4,
+      "Name": "파이리",
+      "Type": "불",
+      "HP": 64,
+      "MaxHP": 64,
+      "Attack": 22,
+      "Defense": 8,
+      "Speed": 13,
+      "Level": 10,
+      "Exp": 125
+    },
+    {
+      "ID": 7,
+      "Name": "꼬부기",
+      "Type": "물",
+      "HP": 44,
+      "MaxHP": 44,
+      "Attack": 9,
+      "Defense": 13,
+      "Speed": 10,
+      "Level": 5,
+      "Exp": 0
+    }
+  ],
+  "Items": null,
+  "Money": 1000
+}

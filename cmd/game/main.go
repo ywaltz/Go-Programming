@@ -19,42 +19,61 @@ func main() {
 	}
 
 	reader := bufio.NewReader(os.Stdin)
+	var player *domain.Player
 
-	fmt.Println("=======================================")
-	fmt.Println("오박사: 포켓몬스터의 세계에 온 것을 환영한다!")
-	fmt.Print("오박사: 모험을 떠날 너의 이름은 무엇이냐? (입력): ")
-	nameInput, _ := reader.ReadString('\n')
-	nameInput = strings.TrimSpace(nameInput)
-
-	if nameInput == "" {
-		nameInput = "시리"
+	// 1. 세이브 파일이 존재하는지 확인
+	if _, err := os.Stat("data/savefile.json"); err == nil {
+		fmt.Print("저장된 리포트가 있습니다. 이어서 하시겠습니까? (y/n): ")
+		loadInput, _ := reader.ReadString('\n')
+		if strings.TrimSpace(strings.ToLower(loadInput)) == "y" {
+			player, err = repository.LoadGame("data/savefile.json")
+			if err == nil {
+				fmt.Printf("\n데이터를 성공적으로 불러왔습니다. 환영합니다, %s!\n", player.Name)
+			} else {
+				fmt.Println("\n세이브 파일을 읽는데 실패했습니다. 새 게임을 시작합니다.")
+				player = nil
+			}
+		}
 	}
 
-	player := &domain.Player{
-		Name:  nameInput,
-		Money: 1000,
-		Party: []*domain.Pokemon{},
+	// 2. 세이브 파일이 없거나, 로드 안 한다고 하면 새 게임 시작
+	if player == nil {
+		fmt.Println("=======================================")
+		fmt.Println("오박사: 포켓몬스터의 세계에 온 것을 환영한다!")
+		fmt.Print("오박사: 모험을 떠날 너의 이름은 무엇이냐? (입력): ")
+		nameInput, _ := reader.ReadString('\n')
+		nameInput = strings.TrimSpace(nameInput)
+
+		if nameInput == "" {
+			nameInput = "시리"
+		}
+
+		player = &domain.Player{
+			Name:  nameInput,
+			Money: 1000,
+			Party: []*domain.Pokemon{},
+		}
+
+		fmt.Printf("\n오박사: 반갑다 %s! 여기 테이블에 포켓몬 3마리가 있다. 하나를 고르거라.\n", player.Name)
+		fmt.Println("1. 이상해씨(풀)  2. 파이리(불)  3. 꼬부기(물)")
+		fmt.Print("선택: ")
+		starterInput, _ := reader.ReadString('\n')
+		starterInput = strings.TrimSpace(starterInput)
+
+		var starter domain.Pokemon
+		switch starterInput {
+		case "2":
+			starter = pokedex[1]
+		case "3":
+			starter = pokedex[2]
+		default:
+			starter = pokedex[0]
+		}
+
+		player.Party = append(player.Party, &starter)
+		fmt.Printf("오박사: 오호! %s(을)를 선택했구나. 훌륭한 파트너가 될 거다!\n", starter.Name)
+		fmt.Println("=======================================")
 	}
-
-	fmt.Printf("\n오박사: 반갑다 %s! 여기 테이블에 포켓몬 3마리가 있다. 하나를 고르거라.\n", player.Name)
-	fmt.Println("1. 이상해씨(풀)  2. 파이리(불)  3. 꼬부기(물)")
-	fmt.Print("선택: ")
-	starterInput, _ := reader.ReadString('\n')
-	starterInput = strings.TrimSpace(starterInput)
-
-	var starter domain.Pokemon
-	switch starterInput {
-	case "2":
-		starter = pokedex[1] // 파이리
-	case "3":
-		starter = pokedex[2] // 꼬부기
-	default:
-		starter = pokedex[0] // 이상해씨
-	}
-
-	player.Party = append(player.Party, &starter)
-	fmt.Printf("오박사: 오호! %s(을)를 선택했구나. 훌륭한 파트너가 될 거다!\n", starter.Name)
-	fmt.Println("=======================================")
 
 	gameEngine := engine.NewGameEngine(player, pokedex)
 	gameEngine.ChangeState(&engine.MenuState{})

@@ -1,6 +1,9 @@
 package engine
 
-import "fmt"
+import (
+	"fmt"
+	"go-pokemon-rpg/internal/repository"
+)
 
 type MenuState struct{}
 
@@ -15,18 +18,26 @@ func (s *MenuState) HandleInput(e *GameEngine, input string) {
 			fmt.Println("파티에 포켓몬이 없습니다.")
 		} else {
 			for i, p := range e.Player.Party {
-				fmt.Printf("[%d] %s (Lv.%d | HP: %d/%d)\n", i+1, p.Name, p.Level, p.HP, p.MaxHP)
+				requiredExp := p.Level * 20
+				fmt.Printf("[%d] %s (Lv.%d | HP: %d/%d | EXP: %d/%d)\n", i+1, p.Name, p.Level, p.HP, p.MaxHP, p.Exp, requiredExp)
 			}
 		}
 		fmt.Println("======================")
 	case "3":
 		fmt.Println("\n간호순: 포켓몬 센터에 오신 것을 환영합니다.")
-		fmt.Println("포켓몬들을 회복시켜 드리겠습니다. 띠링-띠링-띠링!")
+		fmt.Println("띠링-띠링-띠링!")
 		for _, p := range e.Player.Party {
 			p.HP = p.MaxHP
 		}
 		fmt.Println("간호순: 포켓몬들이 모두 건강해졌습니다!")
 	case "4":
+		err := repository.SaveGame(e.Player, "data/savefile.json")
+		if err != nil {
+			fmt.Println("\n리포트 작성 실패:", err)
+		} else {
+			fmt.Println("\n리포트를 꼼꼼히 기록했다! (저장 완료)")
+		}
+	case "5":
 		fmt.Println("게임을 종료합니다.")
 		e.IsRunning = false
 	default:
@@ -39,6 +50,7 @@ func (s *MenuState) Render() {
 	fmt.Println("1. 모험 떠나기")
 	fmt.Println("2. 내 포켓몬 파티 확인")
 	fmt.Println("3. 포켓몬 센터 (회복)")
-	fmt.Println("4. 게임 종료")
+	fmt.Println("4. 리포트 기록 (저장)")
+	fmt.Println("5. 게임 종료")
 	fmt.Print("선택: ")
 }

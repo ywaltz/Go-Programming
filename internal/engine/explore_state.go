@@ -10,7 +10,7 @@ type ExploreState struct{}
 func (s *ExploreState) HandleInput(e *GameEngine, input string) {
 	switch input {
 	case "1":
-		fmt.Println("풀숲을 뒤지는 중...")
+		fmt.Println("\n풀숲을 뒤지는 중...")
 		if rand.Intn(100) < 50 {
 			randomIndex := rand.Intn(len(e.Pokedex))
 			enemyTemplate := e.Pokedex[randomIndex]
@@ -23,7 +23,7 @@ func (s *ExploreState) HandleInput(e *GameEngine, input string) {
 			fmt.Println("아무 일도 일어나지 않았다.")
 		}
 	case "2":
-		fmt.Println("마을로 돌아갑니다.")
+		fmt.Println("\n마을로 돌아갑니다.")
 		e.ChangeState(&MenuState{})
 	default:
 		fmt.Println("잘못된 입력입니다.")
