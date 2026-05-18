@@ -18,7 +18,8 @@ func (s *ExploreState) HandleInput(e *GameEngine, input string) {
 			enemy := enemyTemplate
 
 			fmt.Printf("앗! 야생의 %s(이)가 튀어나왔다!\n", enemy.Name)
-			e.ChangeState(&BattleState{Enemy: &enemy})
+			// 배틀 상태로 넘어갈 때 Player 정보도 같이 넘겨줌!
+			e.ChangeState(&BattleState{Enemy: &enemy, Player: e.Player})
 		} else {
 			fmt.Println("아무 일도 일어나지 않았다.")
 		}

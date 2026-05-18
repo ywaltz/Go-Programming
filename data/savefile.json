@@ -5,13 +5,13 @@
       "ID": 4,
       "Name": "파이리",
       "Type": "불",
-      "HP": 64,
-      "MaxHP": 64,
-      "Attack": 22,
+      "HP": 69,
+      "MaxHP": 69,
+      "Attack": 24,
       "Defense": 8,
       "Speed": 13,
-      "Level": 10,
-      "Exp": 125
+      "Level": 11,
+      "Exp": 0
     },
     {
       "ID": 7,
@@ -22,6 +22,18 @@
       "Attack": 9,
       "Defense": 13,
       "Speed": 10,
+      "Level": 5,
+      "Exp": 75
+    },
+    {
+      "ID": 25,
+      "Name": "피카츄",
+      "Type": "전기",
+      "HP": 35,
+      "MaxHP": 35,
+      "Attack": 11,
+      "Defense": 7,
+      "Speed": 18,
       "Level": 5,
       "Exp": 0
     }
