@@ -21,7 +21,6 @@ func main() {
 	reader := bufio.NewReader(os.Stdin)
 	var player *domain.Player
 
-	// 1. 세이브 파일이 존재하는지 확인
 	if _, err := os.Stat("data/savefile.json"); err == nil {
 		fmt.Print("저장된 리포트가 있습니다. 이어서 하시겠습니까? (y/n): ")
 		loadInput, _ := reader.ReadString('\n')
@@ -36,7 +35,6 @@ func main() {
 		}
 	}
 
-	// 2. 세이브 파일이 없거나, 로드 안 한다고 하면 새 게임 시작
 	if player == nil {
 		fmt.Println("=======================================")
 		fmt.Println("오박사: 포켓몬스터의 세계에 온 것을 환영한다!")
@@ -48,10 +46,15 @@ func main() {
 			nameInput = "시리"
 		}
 
+		// 아이템 맵 초기화 및 기본 아이템 지급
 		player = &domain.Player{
 			Name:  nameInput,
 			Money: 1000,
 			Party: []*domain.Pokemon{},
+			Items: map[string]int{
+				"몬스터볼": 5,
+				"상처약":   3,
+			},
 		}
 
 		fmt.Printf("\n오박사: 반갑다 %s! 여기 테이블에 포켓몬 3마리가 있다. 하나를 고르거라.\n", player.Name)

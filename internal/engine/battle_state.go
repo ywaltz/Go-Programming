@@ -12,7 +12,8 @@ type BattleState struct {
 	Enemy        *domain.Pokemon
 	Player       *domain.Player
 	IsSkillMenu  bool
-	IsSwitchMenu bool // 포켓몬 교체 메뉴 상태 추가
+	IsSwitchMenu bool
+	IsItemMenu   bool
 }
 
 func (s *BattleState) HandleInput(e *GameEngine, input string) {
@@ -24,9 +25,67 @@ func (s *BattleState) HandleInput(e *GameEngine, input string) {
 
 	myPokemon := s.Player.Party[0]
 
-	// ---------------------------------
-	// 1. 포켓몬 교체 메뉴 로직
-	// ---------------------------------
+	if s.IsItemMenu {
+		switch input {
+		case "1":
+			if s.Player.Items["몬스터볼"] <= 0 {
+				fmt.Println("시스템: 몬스터볼이 부족합니다.")
+				return
+			}
+			s.Player.Items["몬스터볼"]--
+			
+			fmt.Printf("\n시스템: 몬스터볼을 던졌다! (남은 몬스터볼: %d개)\n", s.Player.Items["몬스터볼"])
+			catchChance := rand.Intn(100)
+			bonus := 0
+			if s.Enemy.HP <= s.Enemy.MaxHP/2 {
+				bonus = 30
+			}
+
+			if catchChance+bonus > 50 {
+				fmt.Printf("시스템: 포획 성공! %s(을)를 파티에 추가합니다.\n", s.Enemy.Name)
+				s.Player.Party = append(s.Player.Party, s.Enemy)
+				e.ChangeState(&ExploreState{})
+				return
+			} else {
+				fmt.Println("시스템: 포획 실패. 야생 포켓몬이 몬스터볼에서 빠져나왔습니다.")
+			}
+			s.IsItemMenu = false
+
+		case "2":
+			if s.Player.Items["상처약"] <= 0 {
+				fmt.Println("시스템: 상처약이 부족합니다.")
+				return
+			}
+			s.Player.Items["상처약"]--
+			
+			healAmount := 20
+			myPokemon.HP += healAmount
+			if myPokemon.HP > myPokemon.MaxHP {
+				myPokemon.HP = myPokemon.MaxHP
+			}
+			fmt.Printf("\n시스템: 상처약을 사용했다! %s의 체력이 회복되었다. (남은 상처약: %d개)\n", myPokemon.Name, s.Player.Items["상처약"])
+			s.IsItemMenu = false
+
+		case "3":
+			s.IsItemMenu = false
+			return
+		default:
+			fmt.Println("시스템: 잘못된 입력입니다.")
+			return
+		}
+
+		if !s.IsItemMenu {
+			enemyDamage := s.Enemy.Attack + rand.Intn(5)
+			myPokemon.HP -= enemyDamage
+			fmt.Printf("%s의 공격! %s(은)는 %d의 데미지를 입었다.\n", s.Enemy.Name, myPokemon.Name, enemyDamage)
+
+			if myPokemon.HP <= 0 {
+				fmt.Printf("\n%s(이)가 쓰러졌다...\n", myPokemon.Name)
+			}
+		}
+		return
+	}
+
 	if s.IsSwitchMenu {
 		backButton := fmt.Sprintf("%d", len(s.Player.Party)+1)
 		
@@ -55,12 +114,10 @@ func (s *BattleState) HandleInput(e *GameEngine, input string) {
 				return
 			}
 
-			// 포켓몬 교체 (배열의 0번 인덱스와 스왑)
 			s.Player.Party[0], s.Player.Party[selectedIndex] = s.Player.Party[selectedIndex], s.Player.Party[0]
 			fmt.Printf("\n시스템: %s(을)를 불러들이고, %s(을)를 내보냅니다!\n", myPokemon.Name, s.Player.Party[0].Name)
 			s.IsSwitchMenu = false
 
-			// 교체 시 턴이 소모되므로 적의 공격을 받음
 			enemyDamage := s.Enemy.Attack + rand.Intn(5)
 			s.Player.Party[0].HP -= enemyDamage
 			fmt.Printf("\n%s의 공격! %s(은)는 %d의 데미지를 입었다.\n", s.Enemy.Name, s.Player.Party[0].Name, enemyDamage)
@@ -75,7 +132,6 @@ func (s *BattleState) HandleInput(e *GameEngine, input string) {
 		}
 	}
 
-	// 내 포켓몬 스킬 자동 세팅
 	skill1 := "몸통박치기"
 	skill2 := ""
 	switch myPokemon.Type {
@@ -91,9 +147,6 @@ func (s *BattleState) HandleInput(e *GameEngine, input string) {
 		skill2 = "파괴광선"
 	}
 
-	// ---------------------------------
-	// 2. 스킬 선택창 로직
-	// ---------------------------------
 	if s.IsSkillMenu {
 		switch input {
 		case "1", "2":
@@ -122,6 +175,11 @@ func (s *BattleState) HandleInput(e *GameEngine, input string) {
 
 			if s.Enemy.HP <= 0 {
 				fmt.Printf("\n%s(이)가 쓰러졌다! 전투 승리.\n", s.Enemy.Name)
+				
+				gainedMoney := s.Enemy.Level * 50
+				s.Player.Money += gainedMoney
+				fmt.Printf("시스템: 전투 보상으로 %d원을 얻었다!\n", gainedMoney)
+
 				gainedExp := s.Enemy.Level * 15
 				myPokemon.Exp += gainedExp
 				fmt.Printf("시스템: %s(은)는 %d의 경험치를 얻었다!\n", myPokemon.Name, gainedExp)
@@ -134,6 +192,28 @@ func (s *BattleState) HandleInput(e *GameEngine, input string) {
 					myPokemon.HP = myPokemon.MaxHP
 					myPokemon.Attack += 2
 					fmt.Printf("시스템: %s의 레벨이 %d(으)로 올랐다! (최대 HP +5, 공격력 +2)\n", myPokemon.Name, myPokemon.Level)
+					
+					// 진화 처리 로직
+					if myPokemon.EvolutionLevel > 0 && myPokemon.Level >= myPokemon.EvolutionLevel {
+						for _, evoCandidate := range e.Pokedex {
+							if evoCandidate.ID == myPokemon.EvolutionID {
+								fmt.Printf("\n===================================\n")
+								fmt.Printf("시스템: 어라...? %s의 상태가 이상하다!\n", myPokemon.Name)
+								fmt.Printf("시스템: 축하합니다! %s(은)는 %s(으)로 진화했습니다!\n", myPokemon.Name, evoCandidate.Name)
+								fmt.Printf("===================================\n\n")
+
+								myPokemon.ID = evoCandidate.ID
+								myPokemon.Name = evoCandidate.Name
+								myPokemon.Type = evoCandidate.Type
+								myPokemon.MaxHP += 15 // 진화 보너스 체력
+								myPokemon.HP = myPokemon.MaxHP
+								myPokemon.Attack += 10 // 진화 보너스 공격력
+								myPokemon.EvolutionLevel = evoCandidate.EvolutionLevel
+								myPokemon.EvolutionID = evoCandidate.EvolutionID
+								break
+							}
+						}
+					}
 					requiredExp = myPokemon.Level * 20
 				}
 				e.ChangeState(&ExploreState{})
@@ -163,32 +243,12 @@ func (s *BattleState) HandleInput(e *GameEngine, input string) {
 		return
 	}
 
-	// ---------------------------------
-	// 3. 메인 배틀 메뉴 로직
-	// ---------------------------------
 	switch input {
 	case "1":
 		s.IsSkillMenu = true
 	case "2":
-		fmt.Println("\n시스템: 몬스터볼을 던졌다!")
-		catchChance := rand.Intn(100)
-		bonus := 0
-		if s.Enemy.HP <= s.Enemy.MaxHP/2 {
-			bonus = 30
-		}
-
-		if catchChance+bonus > 50 {
-			fmt.Printf("시스템: 포획 성공! %s(을)를 파티에 추가합니다.\n", s.Enemy.Name)
-			s.Player.Party = append(s.Player.Party, s.Enemy)
-			e.ChangeState(&ExploreState{})
-		} else {
-			fmt.Println("시스템: 포획 실패. 야생 포켓몬이 몬스터볼에서 빠져나왔습니다.")
-			enemyDamage := s.Enemy.Attack + rand.Intn(5)
-			myPokemon.HP -= enemyDamage
-			fmt.Printf("\n%s의 반격! %d의 데미지를 입었다.\n", s.Enemy.Name, enemyDamage)
-		}
+		s.IsItemMenu = true
 	case "3":
-		// 교체 메뉴 활성화
 		s.IsSwitchMenu = true
 	case "4":
 		fmt.Println("\n시스템: 전투에서 무사히 도망쳤습니다.")
@@ -211,7 +271,12 @@ func (s *BattleState) Render() {
 	fmt.Printf("[나의] %s (Lv.%d | HP: %d/%d) [타입: %s]\n", myPokemon.Name, myPokemon.Level, myPokemon.HP, myPokemon.MaxHP, myPokemon.Type)
 	fmt.Println("-------------------------")
 
-	if s.IsSwitchMenu {
+	if s.IsItemMenu {
+		fmt.Println("[가방]")
+		fmt.Printf("1. 몬스터볼 (보유: %d개)\n", s.Player.Items["몬스터볼"])
+		fmt.Printf("2. 상처약 (보유: %d개)\n", s.Player.Items["상처약"])
+		fmt.Println("3. 뒤로가기")
+	} else if s.IsSwitchMenu {
 		fmt.Println("[교체할 포켓몬을 선택하세요]")
 		for i, p := range s.Player.Party {
 			status := ""
@@ -242,7 +307,7 @@ func (s *BattleState) Render() {
 		fmt.Println("3. 뒤로가기")
 	} else {
 		fmt.Println("1. 싸운다")
-		fmt.Println("2. 가방 (몬스터볼)")
+		fmt.Println("2. 가방 (아이템)")
 		fmt.Println("3. 포켓몬 (교체)")
 		fmt.Println("4. 도망친다")
 	}

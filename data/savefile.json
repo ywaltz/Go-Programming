@@ -1,43 +1,24 @@
 {
-  "Name": "시리",
+  "Name": "조유리엉덩이",
   "Party": [
     {
       "ID": 4,
       "Name": "파이리",
       "Type": "불",
-      "HP": 69,
-      "MaxHP": 69,
-      "Attack": 24,
+      "HP": 49,
+      "MaxHP": 49,
+      "Attack": 16,
       "Defense": 8,
       "Speed": 13,
-      "Level": 11,
-      "Exp": 0
-    },
-    {
-      "ID": 7,
-      "Name": "꼬부기",
-      "Type": "물",
-      "HP": 44,
-      "MaxHP": 44,
-      "Attack": 9,
-      "Defense": 13,
-      "Speed": 10,
-      "Level": 5,
-      "Exp": 75
-    },
-    {
-      "ID": 25,
-      "Name": "피카츄",
-      "Type": "전기",
-      "HP": 35,
-      "MaxHP": 35,
-      "Attack": 11,
-      "Defense": 7,
-      "Speed": 18,
-      "Level": 5,
-      "Exp": 0
+      "Level": 7,
+      "Exp": 80,
+      "EvolutionLevel": 0,
+      "EvolutionID": 0
     }
   ],
-  "Items": null,
-  "Money": 1000
+  "Items": {
+    "몬스터볼": 5,
+    "상처약": 3
+  },
+  "Money": 2000
 }

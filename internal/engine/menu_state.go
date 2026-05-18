@@ -31,17 +31,20 @@ func (s *MenuState) HandleInput(e *GameEngine, input string) {
 		}
 		fmt.Println("간호순: 포켓몬들이 모두 건강해졌습니다!")
 	case "4":
+		fmt.Println("\n프렌들리숍으로 이동합니다.")
+		e.ChangeState(&ShopState{Player: e.Player})
+	case "5":
 		err := repository.SaveGame(e.Player, "data/savefile.json")
 		if err != nil {
 			fmt.Println("\n리포트 작성 실패:", err)
 		} else {
 			fmt.Println("\n리포트를 꼼꼼히 기록했다! (저장 완료)")
 		}
-	case "5":
+	case "6":
 		fmt.Println("게임을 종료합니다.")
 		e.IsRunning = false
 	default:
-		fmt.Println("잘못된 입력입니다.")
+		fmt.Println("시스템: 잘못된 입력입니다.")
 	}
 }
 
@@ -50,7 +53,8 @@ func (s *MenuState) Render() {
 	fmt.Println("1. 모험 떠나기")
 	fmt.Println("2. 내 포켓몬 파티 확인")
 	fmt.Println("3. 포켓몬 센터 (회복)")
-	fmt.Println("4. 리포트 기록 (저장)")
-	fmt.Println("5. 게임 종료")
+	fmt.Println("4. 프렌들리숍 (아이템 구매)")
+	fmt.Println("5. 리포트 기록 (저장)")
+	fmt.Println("6. 게임 종료")
 	fmt.Print("선택: ")
 }
