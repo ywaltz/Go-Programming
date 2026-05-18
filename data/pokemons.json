@@ -1,0 +1,46 @@
+[
+  {
+    "ID": 1,
+    "Name": "이상해씨",
+    "Type": "풀",
+    "HP": 45,
+    "MaxHP": 45,
+    "Attack": 10,
+    "Defense": 10,
+    "Speed": 9,
+    "Level": 5
+  },
+  {
+    "ID": 4,
+    "Name": "파이리",
+    "Type": "불",
+    "HP": 39,
+    "MaxHP": 39,
+    "Attack": 12,
+    "Defense": 8,
+    "Speed": 13,
+    "Level": 5
+  },
+  {
+    "ID": 7,
+    "Name": "꼬부기",
+    "Type": "물",
+    "HP": 44,
+    "MaxHP": 44,
+    "Attack": 9,
+    "Defense": 13,
+    "Speed": 10,
+    "Level": 5
+  },
+  {
+    "ID": 25,
+    "Name": "피카츄",
+    "Type": "전기",
+    "HP": 35,
+    "MaxHP": 35,
+    "Attack": 11,
+    "Defense": 7,
+    "Speed": 18,
+    "Level": 5
+  }
+]
